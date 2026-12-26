@@ -23,7 +23,6 @@ function getDaily(date){try{return read(DAILY_PREFIX+date);}catch{return null;}}
 function refreshHome(){
   const date=day(),rec=getDaily(date);
   $('daily-summary').textContent='Défi du '+displayDate(date)+'\n'+(rec?.status==='finished'?'Défi terminé — voir ton résultat.':rec?'Partie en cours — reprendre le défi.':'Un seul mot, six tentatives.');
-  $('daily-mode').textContent=rec?.status==='finished'?'Voir le défi du jour':rec?'Reprendre le défi du jour':'Défi du jour';
 }
 function showHome(message=''){
   gameMode=null;dailyDate=null;ended=true;dailyRevision=0;externalChange=false;
