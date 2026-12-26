@@ -18,3 +18,21 @@ test("Tirage indépendant de l'ordre du corpus, cibles autorisées et sans rép�
   }
   assert.equal(seen.size,deck.length);
 });
+
+import {CAPPED_FROM,prepareDailyDecks,dailyTargetForDate} from "../daily/v2/selection.js";
+test("Le 26 décembre reste identique ; à partir du 27, les cibles font 5 à 10 lettres",()=>{
+  const legacy=shuffleDeck(targets),decks=prepareDailyDecks(targets);
+  const today="2026-12-26";
+  assert.deepEqual(dailyTargetForDate(decks,today),dailyTarget(legacy,today));
+  assert(dailyTargetForDate(decks,today).key.length<=10);
+  assert.notEqual(dailyTargetForDate(decks,today).key,dailyTargetForDate(decks,CAPPED_FROM).key);
+  const seen=new Set();
+  for(let i=0;i<decks.capped.length;i++){
+    const date=new Date(Date.UTC(2026,11,27+i)).toISOString().slice(0,10);
+    const target=dailyTargetForDate(decks,date);
+    assert(target.key.length>=5&&target.key.length<=10);
+    assert(allowed.has(target.key));seen.add(target.key);
+  }
+  assert.equal(seen.size,decks.capped.length);
+  assert.deepEqual(prepareDailyDecks([...targets].reverse()),decks);
+});

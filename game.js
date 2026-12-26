@@ -1,4 +1,5 @@
-import {day,dayNumber,displayDate,random,localAvailable,read,records,shuffleDeck,dailyTarget} from "./daily/v1/daily.js";
+import {day,dayNumber,displayDate,random,localAvailable,read,records} from "./daily/v1/daily.js";
+import {prepareDailyDecks,dailyTargetForDate} from "./daily/v2/selection.js";
 const DAILY_PREFIX="mot-mystere-daily-v1:";
 let gameMode=null,dailyDate=null,dailyPool=null,dailyAllowed=null,dailyLoading=false,dailyRevision=0,externalChange=false;
 const $=id=>document.getElementById(id);
@@ -63,7 +64,7 @@ async function loadDaily(){
   const deck=await a.json(),words=await b.json();
   if(!deck.length||!words.length)throw Error('Corpus du défi vide');
   // A fixed, shuffled deck, one entry per date. No repetitions within a cycle.
-  dailyPool=shuffleDeck(deck);dailyAllowed=new Set(words);
+  dailyPool=prepareDailyDecks(deck);dailyAllowed=new Set(words);
 }
 async function openDaily(){
   if(dailyLoading||revealing)return;
@@ -72,7 +73,7 @@ async function openDaily(){
   $('status').textContent='Chargement du défi…';$('status').hidden=false;
   try{
     await loadDaily();
-    const date=day(),selected=dailyTarget(dailyPool,date),previous=getDaily(date);
+    const date=day(),selected=dailyTargetForDate(dailyPool,date),previous=getDaily(date);
     gameMode='daily';dailyDate=date;dailyRevision=previous?.rev||0;externalChange=false;
     initializeEntry(selected);
     if(previous){
@@ -214,7 +215,7 @@ $('new').onclick=e=>gameMode==='daily'?returnHome():openNewGame(e);
 $('restart-title').onclick=returnHome;
 $('close').onclick=()=>$('modal').close();
 $('again').onclick=e=>gameMode==='daily'?returnHome():openNewGame(e);
-$('help').onclick=()=>!revealing&&modal('À propos','Trouve le mot en six tentatives. La première lettre est imposée. Rouge : bien placée. Jaune : présente ailleurs. Gris : absente ou occurrence excédentaire. Les accents sont neutralisés.\n\n100 points au premier essai, puis −10 par tentative supplémentaire. Bonus au premier mot : 3 voyelles différentes +5, 4 +10, 5 +15 (Y exclu). Trois indices maximum par partie, un seul par ligne, −10 points chacun, indisponibles dès qu’il reste deux lettres inconnues. Chaque lettre connue non respectée coûte 5 points. Échec : 0 point.\n\nLe défi du jour propose le même mot à tous les joueurs. Il change à minuit (heure de Paris). Tu peux reprendre une partie inachevée le jour même.');
+$('help').onclick=()=>!revealing&&modal('À propos','Trouve le mot en six tentatives. La première lettre est imposée. Rouge : bien placée. Jaune : présente ailleurs. Gris : absente ou occurrence excédentaire. Les accents sont neutralisés.\n\n100 points au premier essai, puis −10 par tentative supplémentaire. Bonus au premier mot : 3 voyelles différentes +5, 4 +10, 5 +15 (Y exclu). Trois indices maximum par partie, un seul par ligne, −10 points chacun, indisponibles dès qu’il reste deux lettres inconnues. Chaque lettre connue non respectée coûte 5 points. Échec : 0 point.\n\nLe défi du jour propose le même mot de 5 à 10 lettres à tous les joueurs. Il change à minuit (heure de Paris). Tu peux reprendre une partie inachevée le jour même.');
 function statsText(s){return 'Parties : '+s.played+'\nRéussite : '+(s.played?Math.round(100*s.wins/s.played):0)+' %\nScore moyen : '+(s.played?(s.total/s.played).toFixed(1):0)+'\nMeilleur score : '+s.best+'\nVictoires consécutives : '+s.streak+'\nRecord de victoires : '+s.record;}
 $('stats').onclick=()=>!revealing&&modal('Statistiques','Jeu libre\n'+statsText(stats)+'\n\nDéfi du jour\n'+statsText(dailyStats()));
 setInterval(()=>{if(!gameMode&&!dailyLoading)refreshHome();},1000);
